@@ -1,34 +1,65 @@
 # CinderUI
 
-A compact, client-side UI library for Roblox Studio. CinderUI uses a warm charcoal palette, copper accents, thin borders and short transitions rather than neon gradients or oversized effects.
+**CinderUI 2.0.0** is a client-side UI library for **Roblox Studio**, built around a classic Roblox-inspired visual language: blue titlebar, gray plastic panels, crisp borders, raised studs, beveled controls and retro-style interaction sounds.
 
-**Version:** `1.0.0`  
-**Runtime:** Roblox Studio / Luau  
-**Use:** LocalScripts and ModuleScripts. This package is not designed for executors.
+It is intended for `LocalScripts` and `ModuleScripts` in Roblox experiences. It is not designed for executors.
+
+## Visual direction
+
+- Classic blue title strip with a compact block mark.
+- Gray plastic surfaces and square, beveled controls.
+- Small raised stud details made from native Roblox GUI objects. No uploaded texture is required.
+- Source Sans typography, compact labels and simple spacing.
+- Short, tactile transitions rather than neon gradients, glass effects or oversized cards.
 
 ## Features
 
-- Draggable window with a sidebar and multiple tabs.
-- Sections with buttons, toggles, sliders, dropdowns, textboxes, keybinds, paragraphs and dividers.
-- Short tweens for window entrance, tab selection, toggles and dropdowns.
-- Lightweight sound manager with configurable audio IDs and volume.
-- Toast notifications.
+- Draggable window with minimize and hide controls.
+- Multiple tabs and vertically scrolling pages.
+- Sections and controls: buttons, checkbox-style toggles, sliders, dropdowns, textboxes, keybinds, paragraphs and dividers.
+- Classic-inspired hover, click, toggle, open, close and notification sound cues.
+- Configurable sound IDs and volume.
+- Optional low-volume ambience loop.
+- Animated toast notifications.
 - Mouse and touch support for window dragging and sliders.
 - Theme overrides and accent color customization.
+- Clean-up of window-level input connections when `Destroy()` is called.
+
+## Project structure
+
+```text
+CinderUI/
+├── src/
+│   └── CinderUI/
+│       ├── init.lua
+│       ├── Theme.lua
+│       ├── Util.lua
+│       ├── Sounds.lua
+│       └── Components/
+│           ├── Window.lua
+│           ├── Tab.lua
+│           ├── Section.lua
+│           └── Controls.lua
+├── examples/
+│   └── Example.client.lua
+├── default.project.json
+├── LICENSE
+└── README.md
+```
 
 ## Install with Rojo
 
-1. Put this repository in a folder on your computer.
-2. Install [Rojo](https://rojo.space/) if you use it.
-3. Run `rojo serve` from the repository folder, or build the project with `rojo build -o CinderUI.rbxlx`.
-4. Sync/open the place in Roblox Studio.
-5. The project maps the `CinderUI` ModuleScript into `ReplicatedStorage` and the example LocalScript into `StarterPlayerScripts`.
+1. Install [Rojo](https://rojo.space/).
+2. Clone or download this repository.
+3. Open a terminal in the repository folder.
+4. Run `rojo serve` to sync with Roblox Studio, or run `rojo build -o CinderUI.rbxlx` to build a place file.
+5. The included `default.project.json` maps the library to `ReplicatedStorage.CinderUI` and the example LocalScript to `StarterPlayerScripts`.
 
-You can also create the same hierarchy manually:
+You can also create the hierarchy manually:
 
 ```text
 ReplicatedStorage
-└── CinderUI (ModuleScript; paste the contents of `src/CinderUI/init.lua` here)
+└── CinderUI (ModuleScript; source: src/CinderUI/init.lua)
     ├── Theme (ModuleScript)
     ├── Util (ModuleScript)
     ├── Sounds (ModuleScript)
@@ -39,10 +70,8 @@ ReplicatedStorage
         └── Controls (ModuleScript)
 StarterPlayer
 └── StarterPlayerScripts
-    └── Example (LocalScript)
+    └── Example (LocalScript; source: examples/Example.client.lua)
 ```
-
-When inserting manually, keep each file's contents in the matching ModuleScript. The `init.lua` file is the source for the `CinderUI` ModuleScript.
 
 ## Quick start
 
@@ -52,13 +81,13 @@ local CinderUI = require(ReplicatedStorage:WaitForChild("CinderUI"))
 
 local Window = CinderUI.new({
     Title = "MY PROJECT",
-    Subtitle = "CONTROL PANEL",
-    Size = UDim2.fromOffset(720, 470),
-    SoundVolume = 0.2,
+    Subtitle = "CLASSIC BRICK INTERFACE",
+    Size = UDim2.fromOffset(760, 480),
+    SoundVolume = 0.23,
 })
 
-local Tab = Window:CreateTab({Name = "Main", Icon = "◈"})
-local Section = Tab:CreateSection("GENERAL")
+local Main = Window:CreateTab({Name = "Main", Icon = "◆"})
+local Section = Main:CreateSection("GENERAL")
 
 Section:CreateButton({
     Name = "Say hello",
@@ -77,83 +106,103 @@ Section:CreateToggle({
     end,
 })
 
-Window:Notify({Title = "Ready", Content = "Your UI is live."})
+Window:Notify({Title = "Ready", Content = "Your interface is live."})
 ```
 
 ## API
 
-### Window
+### Window methods
 
 | Method | Description |
 | --- | --- |
 | `CinderUI.new(options)` | Creates a window. `CreateWindow` is an alias. |
 | `Window:CreateTab({Name, Icon})` | Adds a tab and returns it. |
-| `Window:Notify({Title, Content, Duration, Color})` | Shows a toast notification. |
+| `Window:Notify({Title, Content, Duration, Color})` | Shows a classic-style toast notification. |
 | `Window:SetVisible(boolean)` | Shows or hides the window. |
 | `Window:ToggleVisible()` | Toggles visibility. |
-| `Window:Destroy()` | Disconnects window-level input connections and destroys the UI. |
-
-Window options: `Title`, `Subtitle`, `Size`, `GuiName`, `DisplayOrder`, `Theme`, `AccentColor`, `StatusText`, `SoundIds`, `SoundVolume`, `AmbientSoundId`, and `AmbientVolume`.
+| `Window:SetMinimized(boolean)` | Collapses or restores the window. |
+| `Window:Destroy()` | Disconnects tracked window-level input connections and destroys the UI. |
 
 ### Section controls
 
-| Method | Main options | Callback value |
+| Method | Main options | Callback |
 | --- | --- | --- |
-| `CreateButton` | `Name`, `Description`, `ButtonText`, `Callback` | no arguments |
+| `CreateButton` | `Name`, `Description`, `ButtonText`, `ButtonWidth`, `Callback` | no arguments |
 | `CreateToggle` | `Name`, `Description`, `Default`, `Callback` | `boolean` |
 | `CreateSlider` | `Name`, `Description`, `Min`, `Max`, `Default`, `Step`, `Suffix`, `Callback` | `number` |
-| `CreateDropdown` | `Name`, `Description`, `Options`, `Default`, `MaxVisible`, `Callback` | selected option |
-| `CreateTextbox` | `Name`, `Description`, `Default`, `Placeholder`, `Callback` | `string, enterPressed` |
+| `CreateDropdown` | `Name`, `Description`, `Options`, `Default`, `MaxVisible`, `Width`, `Callback` | selected option |
+| `CreateTextbox` | `Name`, `Description`, `Default`, `Placeholder`, `Width`, `Callback` | `string, enterPressed` |
 | `CreateKeybind` | `Name`, `Description`, `Default`, `Callback`, `Changed` | `Enum.KeyCode` |
 | `CreateParagraph` | `Title`, `Content` | n/a |
 | `CreateDivider` | no options | n/a |
 
-Controls that hold values return an object with `GetValue()` and `SetValue(value, shouldFire)`, where available. For example:
+Controls that hold values return an object with `GetValue()` and `SetValue(value, shouldFire)` where applicable.
 
 ```lua
 local Toggle = Section:CreateToggle({Name = "Enabled"})
-Toggle:SetValue(true, true) -- second argument fires the callback
+Toggle:SetValue(true, true)
 print(Toggle:GetValue())
 ```
 
-## Theme customization
-
-Pass a `Theme` table to the window. Any omitted keys retain their defaults.
-
-```lua
-local Window = CinderUI.new({
-    Theme = {
-        Background = Color3.fromRGB(20, 22, 25),
-        Accent = Color3.fromRGB(125, 170, 160),
-    },
-})
-```
-
-Available color keys are defined in `src/CinderUI/Theme.lua`.
-
 ## Sounds
 
-The sound manager uses a short built-in Roblox sound as a default click cue. Hover is silent unless you provide a `Hover` ID. Override IDs through `SoundIds` with audio assets you own or have permission to use. Values may be asset ID numbers or strings such as `"rbxassetid://123456789"`. Supported names include `Click`, `Toggle`, `Open`, `Close` and `Notify`. Unspecified sounds fall back to `Click`.
+CinderUI defaults to legacy Roblox client sound paths to evoke older Roblox interfaces:
+
+| Action | Default path |
+| --- | --- |
+| Hover | `rbxasset://sounds/clickfast.wav` |
+| Click | `rbxasset://sounds/button.wav` |
+| Toggle | `rbxasset://sounds/switch.wav` |
+| Open | `rbxasset://sounds/swoosh.wav` |
+| Close | `rbxasset://sounds/snap.mp3` |
+| Notify | `rbxasset://sounds/electronicpingshort.wav` |
+
+These are legacy internal paths, so availability can vary by client or publishing context. Test the sounds in your target experience. If a path does not resolve, replace it with an audio asset you own or are permitted to use. Roblox's audio privacy and experience permissions still apply.
 
 ```lua
 local Window = CinderUI.new({
-    SoundVolume = 0.16,
+    SoundVolume = 0.22,
     SoundIds = {
-        Click = "rbxassetid://YOUR_AUDIO_ID",
-        Toggle = "rbxassetid://YOUR_AUDIO_ID",
+        Click = "rbxassetid://YOUR_CLICK_ASSET",
+        Hover = "rbxassetid://YOUR_HOVER_ASSET",
+        Toggle = "rbxassetid://YOUR_SWITCH_ASSET",
+        Open = "rbxassetid://YOUR_OPEN_ASSET",
+        Close = "rbxassetid://YOUR_CLOSE_ASSET",
+        Notify = "rbxassetid://YOUR_NOTIFY_ASSET",
     },
 })
 ```
 
-Use `SoundVolume = 0` to mute interaction cues. For an optional low-volume ambience bed, set `AmbientSoundId` and `AmbientVolume` (default `0.035`, capped at `0.15`). The ambient track is stopped when `Window:Destroy()` is called. Use an audio asset you own or are allowed to use.
+Set `SoundVolume = 0` to mute interaction cues. For optional ambience, set `AmbientSoundId` and `AmbientVolume` (default `0.025`, capped at `0.12`). The ambience is stopped when `Window:Destroy()` is called. Use an audio asset you own or are allowed to use.
 
-## Notes
+## Theme customization
+
+Pass a `Theme` table. Any omitted keys retain their defaults.
+
+```lua
+local Window = CinderUI.new({
+    AccentColor = Color3.fromRGB(65, 125, 175),
+    Theme = {
+        Background = Color3.fromRGB(225, 228, 230),
+        Panel = Color3.fromRGB(238, 240, 241),
+        Text = Color3.fromRGB(34, 40, 45),
+    },
+})
+```
+
+Available theme values are defined in `src/CinderUI/Theme.lua`.
+
+## Stud detail
+
+The studs are small raised circles assembled from native `Frame`, `UICorner` and `UIStroke` instances. This keeps the decorative pattern editable and avoids a third-party image asset. They are a UI illustration of classic studs, not the same as a `Studs` surface on a 3D `BasePart`.
+
+## Important notes
 
 - Create the window from a **LocalScript**. Roblox UI is client-side.
-- The library provides interface controls. Their callbacks are where you connect your own game logic.
-- Keybind callbacks are client-side and ignore key presses while a TextBox is focused or Roblox marks the input as game-processed.
-- Always validate important actions on the server. A client UI is not a security boundary.
-- Check Roblox's current audio asset permissions and experience settings before using custom sounds.
+- The library provides interface controls. Their callbacks connect to your own game logic.
+- Keybind callbacks are client-side and ignore input while a `TextBox` is focused or Roblox marks the input as game-processed.
+- A client UI is not a security boundary. Validate important game actions on the server.
+- The package structure and source are provided, but the library still needs to be run in Roblox Studio and tested in your own experience before release.
 
 ## License
 

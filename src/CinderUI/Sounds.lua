@@ -5,8 +5,24 @@ local TweenService = game:GetService("TweenService")
 local Sounds = {}
 Sounds.__index = Sounds
 
+-- Legacy Roblox client sounds used by older interfaces. If an experience cannot
+-- resolve one of these internal paths, override it through Window.SoundIds.
 local DEFAULT_IDS = {
-    Click = "rbxasset://sounds/electronicpingshort.wav",
+    Hover = "rbxasset://sounds/clickfast.wav",
+    Click = "rbxasset://sounds/button.wav",
+    Toggle = "rbxasset://sounds/switch.wav",
+    Open = "rbxasset://sounds/swoosh.wav",
+    Close = "rbxasset://sounds/snap.mp3",
+    Notify = "rbxasset://sounds/electronicpingshort.wav",
+}
+
+local DEFAULT_SPEEDS = {
+    Hover = 1.24,
+    Click = 1,
+    Toggle = 1.08,
+    Open = 0.94,
+    Close = 0.9,
+    Notify = 1.1,
 }
 
 local function normalizeId(value)
@@ -22,8 +38,9 @@ end
 function Sounds.new(customIds, volume, ambientSoundId, ambientVolume)
     local self = setmetatable({}, Sounds)
     self.Ids = table.clone(DEFAULT_IDS)
-    self.Volume = math.clamp(volume or 0.22, 0, 1)
+    self.Volume = math.clamp(tonumber(volume) or 0.26, 0, 1)
     self.Ambient = nil
+    self.LastPlayed = {}
 
     for name, soundId in pairs(customIds or {}) do
         self.Ids[name] = normalizeId(soundId)
@@ -38,34 +55,37 @@ function Sounds.new(customIds, volume, ambientSoundId, ambientVolume)
         ambient.Volume = 0
         ambient.Parent = SoundService
         ambient:Play()
-        self.Ambient = ambient
-
-        local targetVolume = math.clamp(ambientVolume or 0.035, 0, 0.15)
-        TweenService:Create(ambient, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+        local targetVolume = math.clamp(tonumber(ambientVolume) or 0.025, 0, 0.12)
+        TweenService:Create(ambient, TweenInfo.new(1.2, Enum.EasingStyle.Sine), {
             Volume = targetVolume,
         }):Play()
+        self.Ambient = ambient
     end
 
     return self
 end
 
 function Sounds:Play(name, playbackSpeed)
-    local soundId = self.Ids[name]
-    if not soundId and name ~= "Hover" then
-        soundId = self.Ids.Click
-    end
-    if not soundId or soundId == "" then
+    local soundId = self.Ids[name] or self.Ids.Click
+    if not soundId or soundId == "" or self.Volume <= 0 then
         return
     end
+
+    -- Avoid stacking dozens of tiny hover sounds when moving across controls.
+    local now = os.clock()
+    local minimumGap = name == "Hover" and 0.055 or 0.018
+    if self.LastPlayed[name] and now - self.LastPlayed[name] < minimumGap then
+        return
+    end
+    self.LastPlayed[name] = now
 
     local sound = Instance.new("Sound")
     sound.Name = "CinderUI_" .. tostring(name or "Click")
     sound.SoundId = soundId
-    sound.Volume = self.Volume
-    sound.PlaybackSpeed = playbackSpeed or 1
+    sound.Volume = self.Volume * (name == "Hover" and 0.45 or 1)
+    sound.PlaybackSpeed = playbackSpeed or DEFAULT_SPEEDS[name] or 1
     sound.Parent = SoundService
     sound:Play()
-
     Debris:AddItem(sound, 4)
 end
 

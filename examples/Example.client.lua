@@ -1,119 +1,138 @@
--- Place this LocalScript in StarterPlayerScripts.
--- Put the CinderUI folder/ModuleScript in ReplicatedStorage.
-
+-- Example usage for CinderUI v2.
+-- Keep this LocalScript in StarterPlayerScripts or run it from your own LocalScript.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CinderUI = require(ReplicatedStorage:WaitForChild("CinderUI"))
 
 local Window = CinderUI.new({
-    Title = "FIELD KIT",
-    Subtitle = "A QUIET PLACE FOR YOUR TOOLS",
-    Size = UDim2.fromOffset(720, 470),
-    SoundVolume = 0.18,
-    -- Optional: set AmbientSoundId to an audio asset you own or may use.
-    -- AmbientSoundId = "rbxassetid://YOUR_AMBIENT_AUDIO_ID",
-    -- AmbientVolume = 0.035,
-    -- Replace these with audio assets you own or are allowed to use.
-    SoundIds = {
-        Click = "rbxasset://sounds/electronicpingshort.wav",
-        Toggle = "rbxasset://sounds/electronicpingshort.wav",
-        Open = "rbxasset://sounds/electronicpingshort.wav",
-        Notify = "rbxasset://sounds/electronicpingshort.wav",
-    },
+    Title = "BRICKWORKS",
+    Subtitle = "A CLASSIC ROBLOX-INSPIRED INTERFACE",
+    StatusText = "CONNECTED",
+    Size = UDim2.fromOffset(760, 480),
+    SoundVolume = 0.23,
+    -- The library defaults to legacy Roblox-style client sound paths.
+    -- Override any sound here with a permitted audio asset if your experience needs it.
+    -- SoundIds = {
+    --     Click = "rbxassetid://YOUR_CLICK_ASSET",
+    --     Hover = "rbxassetid://YOUR_HOVER_ASSET",
+    --     Toggle = "rbxassetid://YOUR_SWITCH_ASSET",
+    --     Open = "rbxassetid://YOUR_OPEN_ASSET",
+    --     Close = "rbxassetid://YOUR_CLOSE_ASSET",
+    --     Notify = "rbxassetid://YOUR_NOTIFY_ASSET",
+    -- },
 })
 
-local General = Window:CreateTab({Name = "General", Icon = "◈"})
-local Settings = Window:CreateTab({Name = "Settings", Icon = "⌘"})
+local Main = Window:CreateTab({Name = "General", Icon = "◆"})
+local Display = Window:CreateTab({Name = "Display", Icon = "▦"})
+local About = Window:CreateTab({Name = "About", Icon = "i"})
 
-local Overview = General:CreateSection("QUICK ACTIONS")
-Overview:CreateParagraph({
-    Title = "WELCOME IN",
-    Content = "CinderUI is a small, client-side interface kit. Keep the controls focused, give each action a clear purpose, and let the content breathe.",
+local Actions = Main:CreateSection("QUICK ACTIONS")
+Actions:CreateParagraph({
+    Title = "WELCOME TO BRICKWORKS",
+    Content = "A tactile, classic-inspired UI kit for Roblox Studio. The controls below are examples. Connect callbacks to your own game systems.",
 })
-
-Overview:CreateButton({
-    Name = "Send a notification",
-    Description = "A small toast with a soft entrance.",
-    ButtonText = "SHOW",
+Actions:CreateButton({
+    Name = "Test notification",
+    Description = "Plays the retro notification cue.",
+    ButtonText = "TEST",
     Callback = function()
         Window:Notify({
-            Title = "All clear",
-            Content = "Your interface is connected and ready.",
+            Title = "BRICKWORKS",
+            Content = "Everything is connected. Have fun building.",
             Duration = 3,
         })
     end,
 })
-
-Overview:CreateToggle({
-    Name = "Quiet mode",
-    Description = "An example toggle with a callback.",
+Actions:CreateToggle({
+    Name = "Classic mode",
+    Description = "An example checkbox-style toggle.",
     Default = true,
     Callback = function(enabled)
-        print("Quiet mode:", enabled)
+        print("Classic mode:", enabled)
     end,
 })
-
-Overview:CreateSlider({
-    Name = "UI scale",
-    Description = "A sample numeric control.",
-    Min = 80,
-    Max = 120,
+Actions:CreateSlider({
+    Name = "UI scale value",
+    Description = "Sample slider with stepped values.",
+    Min = 50,
+    Max = 150,
     Default = 100,
     Step = 5,
     Suffix = "%",
     Callback = function(value)
-        print("UI scale:", value)
+        print("UI scale value:", value)
     end,
 })
 
-local Inputs = General:CreateSection("INPUTS")
+local Inputs = Main:CreateSection("INPUTS")
 Inputs:CreateDropdown({
-    Name = "Interface density",
-    Options = {"Comfortable", "Compact", "Spacious"},
-    Default = "Comfortable",
+    Name = "Material",
+    Options = {"Plastic", "SmoothPlastic", "Metal", "Wood"},
+    Default = "Plastic",
     Callback = function(value)
-        print("Density:", value)
+        print("Material:", value)
     end,
 })
-
 Inputs:CreateTextbox({
-    Name = "Display name",
+    Name = "Builder name",
     Description = "Press Enter or click away to apply.",
-    Placeholder = "Type something...",
-    Default = "Player",
-    Callback = function(value)
-        print("Display name:", value)
+    Placeholder = "Your display name",
+    Default = "Builder",
+    Callback = function(value, enterPressed)
+        print("Builder name:", value, enterPressed)
     end,
 })
-
 Inputs:CreateKeybind({
-    Name = "Test keybind",
-    Description = "Click the key, then press a keyboard key.",
+    Name = "Custom action key",
+    Description = "Click the key button, then press a keyboard key.",
     Default = Enum.KeyCode.G,
     Callback = function(key)
-        print("Key pressed:", key.Name)
+        print("Pressed:", key.Name)
     end,
     Changed = function(key)
-        print("Key changed to:", key.Name)
+        print("Key changed:", key.Name)
     end,
 })
-
-local Preferences = Settings:CreateSection("PREFERENCES")
-Preferences:CreateParagraph({
-    Title = "A NOTE ON SOUND",
-    Content = "The sound manager supports click cues and an optional low-volume ambience bed. Use audio assets you own or have permission to use.",
-})
-
-Preferences:CreateKeybind({
-    Name = "Show / hide window",
-    Description = "Press the assigned key even while the window is hidden.",
+Inputs:CreateKeybind({
+    Name = "Show / hide interface",
+    Description = "RightShift toggles the window, even when hidden.",
     Default = Enum.KeyCode.RightShift,
     Callback = function()
         Window:ToggleVisible()
     end,
 })
 
-Window:Notify({
-    Title = "FIELD KIT",
-    Content = "The interface has loaded successfully.",
-    Duration = 3.5,
+local DisplaySection = Display:CreateSection("DISPLAY SETTINGS")
+DisplaySection:CreateParagraph({
+    Title = "CLASSIC PLASTIC",
+    Content = "The raised studs are built from native GUI shapes. No external image upload is required for the decorative pattern.",
 })
+DisplaySection:CreateToggle({
+    Name = "Example visual option",
+    Default = false,
+    Callback = function(value)
+        print("Visual option:", value)
+    end,
+})
+
+local AboutSection = About:CreateSection("ABOUT THIS BUILD")
+AboutSection:CreateParagraph({
+    Title = "CINDER UI 2.0",
+    Content = "A Roblox Studio UI library with a classic blue titlebar, gray plastic panels, tiny raised studs, beveled controls and retro-style interaction sounds.",
+})
+AboutSection:CreateButton({
+    Name = "Show library version",
+    ButtonText = "PRINT",
+    Callback = function()
+        print("CinderUI version:", CinderUI.Version)
+    end,
+})
+
+Window:Notify({
+    Title = "BRICKWORKS",
+    Content = "Interface loaded successfully.",
+    Duration = 3.2,
+})
+
+-- Example: Window:SetVisible(false) hides the interface.
+-- Example: Window:ToggleVisible() toggles visibility.
+-- The titlebar's underscore button minimizes; × hides the window.
