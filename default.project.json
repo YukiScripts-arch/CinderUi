@@ -1,0 +1,21 @@
+{
+  "name": "CinderUI",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "CinderUI": {
+        "$path": "src/CinderUI"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "CinderUIExample": {
+          "$path": "examples/Example.client.lua"
+        }
+      }
+    }
+  }
+}
